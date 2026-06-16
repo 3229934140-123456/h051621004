@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: distributed-task-scheduler
+  profiles:
+    active: dev
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      write-dates-as-timestamps: false
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/scheduler_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 30000
+      connection-timeout: 30000
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+          max-wait: 3000ms
+
+server:
+  port: 8080
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.distributed.scheduler.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+scheduler:
+  node:
+    node-id: ${random.uuid}
+    role: ALL
+  schedule:
+    tick-duration: 100
+    wheel-size: 600
+  retry:
+    max-retry-count: 3
+    retry-strategy: EXPONENTIAL_BACKOFF
+    initial-retry-interval: 10000
+    max-retry-interval: 3600000
+  task:
+    default-timeout: 300000
+  election:
+    leader-lease-time: 30000
+    heartbeat-interval: 10000
+
+logging:
+  level:
+    com.distributed.scheduler: DEBUG
+    org.redisson: INFO
